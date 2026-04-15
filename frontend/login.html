@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IRUS - Login</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', system-ui;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .login-container { display: flex; justify-content: center; align-items: center; min-height: 100vh; width: 100%; padding: 20px; }
+    .login-card { background: white; border-radius: 24px; padding: 40px; width: 100%; max-width: 450px; box-shadow: 0 20px 40px rgba(0,0,0,0.1); }
+    .back-btn { background: none; border: none; font-size: 1rem; color: #0B3D91; cursor: pointer; margin-bottom: 20px; padding: 8px 12px; border-radius: 8px; display: inline-flex; align-items: center; gap: 8px; }
+    .back-btn:hover { background: #f0f2f5; transform: translateX(-5px); }
+    .login-card h2 { color: #0B3D91; margin-bottom: 30px; text-align: center; }
+    .input-group { margin-bottom: 20px; }
+    .input-group label { display: block; margin-bottom: 8px; font-weight: 500; color: #333; }
+    .input-group input { width: 100%; padding: 12px 16px; border: 2px solid #e0e0e0; border-radius: 12px; font-size: 1rem; transition: all 0.3s; }
+    .input-group input:focus { outline: none; border-color: #0B3D91; box-shadow: 0 0 0 3px rgba(11,61,145,0.1); }
+    .btn { padding: 14px 32px; font-size: 1rem; font-weight: 600; border: none; border-radius: 12px; cursor: pointer; transition: all 0.3s; background: #0B3D91; color: white; width: 100%; }
+    .btn:hover { transform: scale(1.02); box-shadow: 0 5px 15px rgba(11,61,145,0.3); }
+    .error-message { color: #dc3545; margin-top: 15px; text-align: center; }
+    .switch-text { text-align: center; margin-top: 20px; }
+    .switch-text a { color: #0B3D91; text-decoration: none; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="login-container">
+    <div class="login-card">
+      <button class="back-btn" onclick="goBack()">← <span id="backText">Back</span></button>
+      <h2 id="loginTitle">Welcome Back</h2>
+      
+      <div id="authContainer">
+        <div id="loginForm">
+          <div class="input-group">
+            <label id="emailLabel">Email Address</label>
+            <input type="email" id="loginEmail" placeholder="user@example.com">
+          </div>
+          <div class="input-group">
+            <label id="passwordLabel">Password</label>
+            <input type="password" id="loginPassword" placeholder="••••••••">
+          </div>
+          <button class="btn" id="loginBtn" onclick="handleLogin()">Login</button>
+          <p class="switch-text" id="signupPrompt">Don't have an account? <a onclick="showSignup()">Sign Up</a></p>
+        </div>
+        
+        <div id="signupForm" style="display: none;">
+          <div class="input-group">
+            <label id="nameLabel">Full Name</label>
+            <input type="text" id="signupName" placeholder="John Doe">
+          </div>
+          <div class="input-group">
+            <label id="emailLabel2">Email Address</label>
+            <input type="email" id="signupEmail" placeholder="user@example.com">
+          </div>
+          <div class="input-group">
+            <label id="phoneLabel">Phone Number</label>
+            <input type="tel" id="signupPhone" placeholder="+91 XXXXX XXXXX">
+          </div>
+          <div class="input-group">
+            <label id="passwordLabel2">Password</label>
+            <input type="password" id="signupPassword" placeholder="••••••••">
+          </div>
+          <button class="btn" id="signupBtn" onclick="handleSignup()">Sign Up</button>
+          <p class="switch-text" id="loginPrompt">Already have an account? <a onclick="showLogin()">Login</a></p>
+        </div>
+      </div>
+      
+      <div id="errorMessage" class="error-message"></div>
+    </div>
+  </div>
+
+  <script>
+    // Multi-language translations
+    const translations = {
+      en: { back: "Back", title: "Welcome Back", email: "Email Address", password: "Password", login: "Login", signup: "Sign Up", name: "Full Name", phone: "Phone Number", signupPrompt: "Don't have an account?", loginPrompt: "Already have an account?", signUpLink: "Sign Up", loginLink: "Login" },
+      hi: { back: "वापस", title: "वापसी पर स्वागत है", email: "ईमेल पता", password: "पासवर्ड", login: "लॉगिन", signup: "साइन अप", name: "पूरा नाम", phone: "फोन नंबर", signupPrompt: "खाता नहीं है?", loginPrompt: "पहले से खाता है?", signUpLink: "साइन अप", loginLink: "लॉगिन" },
+      te: { back: "వెనుకకు", title: "తిరిగి స్వాగతం", email: "ఈమెయిల్ చిరునామా", password: "పాస్వర్డ్", login: "లాగిన్", signup: "సైన్ అప్", name: "పూర్తి పేరు", phone: "ఫోన్ నంబర్", signupPrompt: "ఖాతా లేదా?", loginPrompt: "ఇప్పటికే ఖాతా ఉందా?", signUpLink: "సైన్ అప్", loginLink: "లాగిన్" },
+      ta: { back: "பின் செல்", title: "மீண்டும் வரவேற்கிறோம்", email: "மின்னஞ்சல் முகவரி", password: "கடவுச்சொல்", login: "உள்நுழைக", signup: "பதிவு செய்க", name: "முழு பெயர்", phone: "தொலைபேசி எண்", signupPrompt: "கணக்கு இல்லையா?", loginPrompt: "ஏற்கனவே கணக்கு உள்ளதா?", signUpLink: "பதிவு செய்க", loginLink: "உள்நுழைக" },
+      kn: { back: "ಹಿಂದೆ", title: "ಮರಳಿ ಸ್ವಾಗತ", email: "ಇಮೇಲ್ ವಿಳಾಸ", password: "ಪಾಸ್ವರ್ಡ್", login: "ಲಾಗಿನ್", signup: "ಸೈನ್ ಅಪ್", name: "ಪೂರ್ಣ ಹೆಸರು", phone: "ಫೋನ್ ಸಂಖ್ಯೆ", signupPrompt: "ಖಾತೆ ಇಲ್ಲವೇ?", loginPrompt: "ಈಗಾಗಲೇ ಖಾತೆ ಇದೆಯೇ?", signUpLink: "ಸೈನ್ ಅಪ್", loginLink: "ಲಾಗಿನ್" },
+      ml: { back: "തിരികെ", title: "തിരികെ സ്വാഗതം", email: "ഇമെയിൽ വിലാസം", password: "പാസ്വേഡ്", login: "ലോഗിൻ", signup: "സൈൻ അപ്പ്", name: "പൂർണ്ണനാമം", phone: "ഫോൺ നമ്പർ", signupPrompt: "അക്കൗണ്ട് ഇല്ലേ?", loginPrompt: "ഇതിനകം അക്കൗണ്ട് ഉണ്ടോ?", signUpLink: "സൈൻ അപ്പ്", loginLink: "ലോഗിൻ" },
+      bn: { back: "পিছনে", title: "ফিরে স্বাগতম", email: "ইমেইল ঠিকানা", password: "পাসওয়ার্ড", login: "লগইন", signup: "সাইন আপ", name: "পুরো নাম", phone: "ফোন নম্বর", signupPrompt: "অ্যাকাউন্ট নেই?", loginPrompt: "ইতিমধ্যে অ্যাকাউন্ট আছে?", signUpLink: "সাইন আপ", loginLink: "লগইন" },
+      mr: { back: "मागे", title: "परत स्वागत आहे", email: "ईमेल पत्ता", password: "पासवर्ड", login: "लॉगिन", signup: "साइन अप", name: "पूर्ण नाव", phone: "फोन नंबर", signupPrompt: "खाते नाही?", loginPrompt: "आधीच खाते आहे?", signUpLink: "साइन अप", loginLink: "लॉगिन" }
+    };
+
+    let currentLang = localStorage.getItem('selectedLanguage') || 'en';
+
+    function updateLoginPageLanguage() {
+      const t = translations[currentLang];
+      if (t) {
+        document.getElementById('backText').innerText = t.back;
+        document.getElementById('loginTitle').innerText = t.title;
+        document.getElementById('emailLabel').innerText = t.email;
+        document.getElementById('emailLabel2').innerText = t.email;
+        document.getElementById('passwordLabel').innerText = t.password;
+        document.getElementById('passwordLabel2').innerText = t.password;
+        document.getElementById('loginBtn').innerText = t.login;
+        document.getElementById('signupBtn').innerText = t.signup;
+        document.getElementById('nameLabel').innerText = t.name;
+        document.getElementById('phoneLabel').innerText = t.phone;
+        document.getElementById('signupPrompt').innerHTML = `${t.signupPrompt} <a onclick="showSignup()">${t.signUpLink}</a>`;
+        document.getElementById('loginPrompt').innerHTML = `${t.loginPrompt} <a onclick="showLogin()">${t.loginLink}</a>`;
+      }
+    }
+
+    function goBack() { window.location.href = 'index.html'; }
+    function showSignup() { document.getElementById('loginForm').style.display = 'none'; document.getElementById('signupForm').style.display = 'block'; document.getElementById('errorMessage').innerHTML = ''; }
+    function showLogin() { document.getElementById('loginForm').style.display = 'block'; document.getElementById('signupForm').style.display = 'none'; document.getElementById('errorMessage').innerHTML = ''; }
+
+    async function handleLogin() {
+      const email = document.getElementById('loginEmail').value;
+      const password = document.getElementById('loginPassword').value;
+      if (!email.includes('@')) { document.getElementById('errorMessage').innerHTML = 'Invalid email format'; return; }
+      // Store user info for dashboard
+      localStorage.setItem('user', JSON.stringify({ name: email.split('@')[0], email: email }));
+      window.location.href = 'dashboard.html';
+    }
+
+    async function handleSignup() {
+      const name = document.getElementById('signupName').value;
+      const email = document.getElementById('signupEmail').value;
+      if (!email.includes('@')) { document.getElementById('errorMessage').innerHTML = 'Invalid email format'; return; }
+      localStorage.setItem('user', JSON.stringify({ name: name, email: email }));
+      window.location.href = 'dashboard.html';
+    }
+
+    updateLoginPageLanguage();
+  </script>
+</body>
+</html>

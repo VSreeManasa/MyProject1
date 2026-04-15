@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IRUS - Indian Railways Uniforce System</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', system-ui;
+      background: linear-gradient(135deg, #f5f7fa 0%, #e9edf2 100%);
+      min-height: 100vh;
+    }
+    .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+    
+    .top-nav {
+      background: white;
+      border-radius: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+      padding: 15px 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+    
+    .nav-links { display: flex; gap: 20px; flex-wrap: wrap; align-items: center; }
+    .nav-links a {
+      text-decoration: none;
+      color: #0B3D91;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .nav-links a:hover { color: #dc3545; transform: scale(1.05); }
+    
+    .logout-btn {
+      background: #dc3545;
+      color: white;
+      border: none;
+      padding: 8px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s;
+    }
+    .logout-btn:hover { transform: scale(1.05); background: #c82333; }
+    
+    .datetime-bar {
+      background: white;
+      border-radius: 20px;
+      margin-bottom: 30px;
+      padding: 15px 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+    
+    .safety-banner {
+      background: linear-gradient(135deg, #0B3D91, #1a5bbf);
+      color: white;
+      padding: 20px;
+      border-radius: 16px;
+      text-align: center;
+      margin-bottom: 30px;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.02)} }
+    
+    .sections-grid { display: flex; flex-direction: column; gap: 15px; margin-bottom: 40px; }
+    .section-card {
+      background: white;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .section-header {
+      padding: 20px 25px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: white;
+      transition: all 0.3s;
+      border-left: 4px solid #0B3D91;
+    }
+    .section-header:hover { background: #f8f9fa; transform: translateX(5px); }
+    .section-header h3 { color: #0B3D91; font-size: 1.3rem; }
+    .toggle-icon { font-size: 1.5rem; color: #0B3D91; transition: transform 0.3s; }
+    .section-card.expanded .toggle-icon { transform: rotate(180deg); }
+    .section-content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s ease-out;
+      padding: 0 25px;
+      background: #fafafa;
+    }
+    .section-card.expanded .section-content {
+      max-height: 800px;
+      padding: 20px 25px;
+    }
+    
+    .input-group { margin-bottom: 15px; }
+    .input-group label { display: block; margin-bottom: 8px; font-weight: 600; color: #333; }
+    .input-group input, .input-group select, .input-group textarea {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid #e0e0e0;
+      border-radius: 12px;
+      font-size: 0.95rem;
+    }
+    .input-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
+    
+    .btn {
+      padding: 12px 24px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s;
+      background: #0B3D91;
+      color: white;
+      margin-right: 10px;
+      margin-bottom: 10px;
+    }
+    .btn:hover { transform: scale(1.05); box-shadow: 0 5px 15px rgba(11,61,145,0.3); }
+    .btn-secondary { background: #6c757d; }
+    
+    /* Modal Styles */
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10000;
+    }
+    .modal-content {
+      background: white;
+      border-radius: 20px;
+      padding: 30px;
+      max-width: 400px;
+      width: 90%;
+      text-align: center;
+    }
+    .time-picker {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin: 20px 0;
+    }
+    .time-picker select {
+      padding: 12px;
+      font-size: 1rem;
+      border: 2px solid #e0e0e0;
+      border-radius: 10px;
+    }
+    .modal-buttons {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 20px;
+    }
+    
+    /* Chat Window */
+    .chat-window {
+      position: fixed;
+      bottom: 120px;
+      right: 30px;
+      width: 380px;
+      height: 500px;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+      display: flex;
+      flex-direction: column;
+      z-index: 10000;
+      overflow: hidden;
+    }
+    .chat-header {
+      background: #0B3D91;
+      color: white;
+      padding: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .chat-close {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 20px;
+      cursor: pointer;
+    }
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 15px;
+      background: #f8f9fa;
+    }
+    .chat-message {
+      margin-bottom: 10px;
+      padding: 10px 15px;
+      border-radius: 15px;
+      max-width: 80%;
+      word-wrap: break-word;
+    }
+    .user-message {
+      background: #0B3D91;
+      color: white;
+      margin-left: auto;
+      text-align: right;
+    }
+    .bot-message {
+      background: #e9ecef;
+      color: #333;
+    }
+    .chat-input-area {
+      display: flex;
+      padding: 15px;
+      background: white;
+      border-top: 1px solid #ddd;
+    }
+    .chat-input-area input {
+      flex: 1;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 20px;
+      margin-right: 10px;
+    }
+    .typing-indicator {
+      color: #666;
+      font-style: italic;
+      padding: 10px;
+      font-size: 12px;
+    }
+    
+    .porter-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 15px; margin-top: 15px; max-height: 400px; overflow-y: auto; }
+    .porter-card {
+      background: white;
+      border-radius: 12px;
+      padding: 15px;
+      transition: all 0.3s;
+      border: 1px solid #e0e0e0;
+    }
+    .porter-card:hover { transform: scale(1.05); box-shadow: 0 8px 20px rgba(0,0,0,0.1); }
+    .porter-name { font-weight: 700; font-size: 1.1rem; color: #0B3D91; }
+    .porter-rating { color: #ffc107; margin: 5px 0; }
+    .porter-actions { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+    
+    .payment-options { display: flex; gap: 15px; justify-content: center; margin: 20px 0; flex-wrap: wrap; }
+    
+    .sos-button {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background: #dc3545;
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 1.3rem;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(220,53,69,0.4);
+      z-index: 1000;
+      border: none;
+      animation: sosPulse 1.5s infinite;
+    }
+    @keyframes sosPulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.1)} }
+    
+    .footer {
+      background: #1a2a3a;
+      color: white;
+      padding: 30px;
+      text-align: center;
+      border-radius: 20px 20px 0 0;
+      margin-top: 50px;
+    }
+    .footer a { color: #ffc107; text-decoration: none; }
+    
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #28a745;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 50px;
+      z-index: 1100;
+      animation: slideUp 0.3s ease;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateX(-50%) translateY(20px); }
+      to { opacity: 1; transform: translateX(-50%) translateY(0); }
+    }
+    
+    .status-display { margin-top: 15px; padding: 15px; background: #e8f4e8; border-radius: 10px; border-left: 4px solid #28a745; }
+    @media (max-width: 768px) { .btn { width: 100%; margin-right: 0; } }
+    
+    .voice-active {
+      animation: voicePulse 0.5s infinite;
+    }
+    @keyframes voicePulse {
+      0%,100% { transform: scale(1); background: #dc3545; }
+      50% { transform: scale(1.02); background: #ff4444; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Navigation -->
+    <div class="top-nav">
+      <div style="display: flex; align-items: center; gap: 15px;">
+        <div style="background: linear-gradient(135deg, #0B3D91, #1a5bbf); width: 45px; height: 45px; border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+          <span style="font-size: 24px;">🚂</span>
+        </div>
+        <div>
+          <h2 style="color:#0B3D91;" id="appTitle">Indian Railways</h2>
+          <p style="font-size:0.7rem;" id="appSubtitle">Uniforce System (IRUS)</p>
+        </div>
+      </div>
+      <div class="nav-links">
+        <a id="navSafety" onclick="showAlert(getTranslation('safetyMsg'))">🛡️ Safety</a>
+        <a id="navAbout" onclick="showAlert(getTranslation('aboutMsg'))">📖 About Us</a>
+        <a id="navRights" onclick="showAlert(getTranslation('rightsMsg'))">👥 Rights</a>
+        <a id="navEmergency" onclick="showAlert(getTranslation('emergencyMsg'))">📞 Emergency</a>
+        <a id="navHelp" onclick="showAlert(getTranslation('helpMsg'))">❓ Help</a>
+        <button class="logout-btn" id="logoutBtn" onclick="logout()">🚪 Logout</button>
+      </div>
+    </div>
+
+    <!-- Date/Time Bar -->
+    <div class="datetime-bar">
+      <div>📅 <span id="liveDate"></span></div>
+      <div>⏰ <span id="liveTime"></span></div>
+      <div>👋 <span id="welcomeMsg">Welcome,</span> <span id="userName">Guest</span></div>
+    </div>
+
+    <!-- Safety Banner -->
+    <div class="safety-banner" id="safetyBanner">
+      🚂 Your Safety is Our Top Priority 🛡️
+      <p style="margin-top:10px; font-size:0.9rem;" id="emergencyNumbers">Emergency: 139 | Women Safety: 182 | RPF: 1512</p>
+    </div>
+
+    <!-- Sections -->
+    <div class="sections-grid">
+      
+      <!-- SECTION 1: TRAIN TRACKING -->
+      <div class="section-card" id="section1">
+        <div class="section-header" onclick="toggleSection('section1')">
+          <h3 id="trainTrackingTitle">🚆 Train Tracking</h3>
+          <span class="toggle-icon">▼</span>
+        </div>
+        <div class="section-content">
+          <div class="input-row">
+            <div class="input-group"><label id="pnrLabel">PNR Number</label><input type="text" id="pnr" placeholder="10-digit PNR"></div>
+            <div class="input-group"><label id="trainNoLabel">Train Number</label><input type="text" id="trainNo" placeholder="5-digit train number"></div>
+          </div>
+          <div class="input-row">
+            <div class="input-group"><label id="fromLabel">From Station</label><input type="text" id="fromStation" placeholder="Departure"></div>
+            <div class="input-group"><label id="toLabel">To Station</label><input type="text" id="toStation" placeholder="Arrival"></div>
+          </div>
+          <button class="btn" id="trackBtn" onclick="trackTrain()">Track Train</button>
+          <button class="btn btn-secondary" id="alarmBtn" onclick="openAlarmModal()">⏰ Set Alarm</button>
+          <div id="trainStatus"></div>
+        </div>
+      </div>
+
+      <!-- SECTION 2: WOMEN SAFETY -->
+      <div class="section-card" id="section2">
+        <div class="section-header" onclick="toggleSection('section2')">
+          <h3 id="womenSafetyTitle">👩 Women Safety</h3>
+          <span class="toggle-icon">▼</span>
+        </div>
+        <div class="section-content">
+          <div class="input-row">
+            <div class="input-group"><label id="safetyPnrLabel">PNR</label><input type="text" id="safetyPnr" placeholder="PNR"></div>
+            <div class="input-group"><label id="safetyTrainLabel">Train Number</label><input type="text" id="safetyTrain" placeholder="Train no"></div>
+          </div>
+          <div class="input-row">
+            <div class="input-group"><label id="bogieLabel">Bogie</label><input type="text" id="bogie" placeholder="Bogie/Coach"></div>
+            <div class="input-group"><label id="seatLabel">Seat</label><input type="text" id="seat" placeholder="Seat number"></div>
+          </div>
+          <div class="input-group">
+            <label id="complaintLabel">Complaint</label>
+            <textarea id="complaintText" rows="4" placeholder="Describe your issue..."></textarea>
+          </div>
+          <button class="btn" id="submitComplaintBtn" onclick="submitSafetyComplaint()">📝 Submit Complaint</button>
+          <button class="btn btn-secondary" id="voiceBtn" onclick="startVoiceRecognition()">🎤 Start Voice Input</button>
+          <div id="voiceStatus" style="font-size:12px; margin-top:5px; color:#666;"></div>
+          <button class="btn btn-secondary" id="shareLocationBtn" onclick="shareLocation()">📍 Share Location</button>
+          <div id="complaintStatus"></div>
+        </div>
+      </div>
+
+      <!-- SECTION 3: PUBLIC COMPLAINT -->
+      <div class="section-card" id="section3">
+        <div class="section-header" onclick="toggleSection('section3')">
+          <h3 id="publicTitle">📢 Public Complaint</h3>
+          <span class="toggle-icon">▼</span>
+        </div>
+        <div class="section-content">
+          <div class="input-group"><label id="categoryLabel">Category</label>
+            <select id="complaintCategory">
+              <option id="catClean">Ragging</option><option id="catSafety">Harassment</option><option id="catWater">Lost belongings</option><option id="catStaff">Staff Behavior</option>
+            </select>
+          </div>
+          <div class="input-group"><label id="publicComplaintLabel">Complaint</label><textarea id="publicComplaint" rows="3"></textarea></div>
+          <button class="btn" id="submitPublicBtn" onclick="submitPublicComplaint()">Submit</button>
+          <div id="publicComplaintStatus"></div>
+        </div>
+      </div>
+
+      <!-- SECTION 4: SERVICE ISSUES -->
+      <div class="section-card" id="section4">
+        <div class="section-header" onclick="toggleSection('section4')">
+          <h3 id="serviceTitle">🍽️ Service Issues</h3>
+          <span class="toggle-icon">▼</span>
+        </div>
+        <div class="section-content">
+          <div class="input-group"><label id="serviceTypeLabel">Service Type</label>
+            <select id="serviceType">
+              <option id="serviceFood">Food Quality</option><option id="serviceWashroom">Washroom</option><option id="serviceSeat">Seat Condition</option><option id="serviceClean">Cleanliness</option>
+            </select>
+          </div>
+          <div class="input-group"><label id="serviceDescLabel">Description</label><textarea id="serviceComplaint" rows="3"></textarea></div>
+          <button class="btn" id="reportIssueBtn" onclick="submitServiceComplaint()">Report Issue</button>
+          <div id="serviceStatus"></div>
+        </div>
+      </div>
+
+      <!-- SECTION 5: LIVE LOCATION -->
+      <div class="section-card" id="section5">
+        <div class="section-header" onclick="toggleSection('section5')">
+          <h3 id="locationTitle">📍 Live Location</h3>
+          <span class="toggle-icon">▼</span>
+        </div>
+        <div class="section-content">
+          <button class="btn" id="detectLocationBtn" onclick="getCurrentLocation()">📍 Detect Location</button>
+          <button class="btn btn-secondary" id="shareLocationBtn2" onclick="shareLocation()">📤 Share Location</button>
+          <div id="locationDisplay"></div>
+        </div>
+      </div>
+
+      <!-- SECTION 6: LUGGAGE ASSISTANT -->
+      <div class="section-card" id="section6">
+        <div class="section-header" onclick="toggleSection('section6')">
+          <h3 id="luggageTitle">🧳 Luggage Assistant</h3>
+          <span class="toggle-icon">▼</span>
+        </div>
+        <div class="section-content">
+          <button class="btn" id="showPortersBtn" onclick="loadPorters()">Show Porters (12 Available)</button>
+          <button class="btn btn-secondary" id="filterPortersBtn" onclick="loadHighRatedPorters()">⭐ High Rated (4.7+)</button>
+          <div id="porterList" class="porter-list"></div>
+          <div id="paymentSection" style="display:none;">
+            <h4 id="paymentTitle">💳 Select Payment Method</h4>
+            <div class="payment-options">
+              <button class="btn" onclick="processPayment('PhonePe')">📱 PhonePe</button>
+              <button class="btn" onclick="processPayment('Google Pay')">💚 Google Pay</button>
+              <button class="btn" onclick="processPayment('Paytm')">🔷 Paytm</button>
+            </div>
+          </div>
+          <div id="porterBookingStatus"></div>
+        </div>
+      </div>
+
+      <!-- SECTION 7: MEDICAL SUPPORT -->
+      <div class="section-card" id="section7">
+        <div class="section-header" onclick="toggleSection('section7')">
+          <h3 id="healthTitle">🏥 Health Support</h3>
+          <span class="toggle-icon">▼</span>
+        </div>
+        <div class="section-content">
+          <button class="btn" id="callAmbulanceBtn" onclick="callAmbulance()">📞 Call Ambulance (108)</button>
+          <button class="btn btn-secondary" id="chatSupportBtn" onclick="openChatWindow()">💬 Chat with Medical AI Assistant</button>
+          <button class="btn btn-secondary" id="requestAmbulanceBtn" onclick="requestAmbulance()">🚑 Request Ambulance</button>
+          <div id="healthStatus"></div>
+        </div>
+      </div>
+
+      <!-- SECTION 8: FEEDBACK -->
+      <div class="section-card" id="section8">
+        <div class="section-header" onclick="toggleSection('section8')">
+          <h3 id="feedbackTitle">💬 Feedback</h3>
+          <span class="toggle-icon">▼</span>
+        </div>
+        <div class="section-content">
+          <div class="input-group"><label id="ratingLabel">Rating</label>
+            <select id="rating">
+              <option value="5">⭐⭐⭐⭐⭐ Excellent</option>
+              <option value="4">⭐⭐⭐⭐ Good</option>
+              <option value="3">⭐⭐⭐ Average</option>
+            </select>
+          </div>
+          <div class="input-group"><label id="feedbackCommentLabel">Comment</label><textarea id="feedbackComment" rows="2"></textarea></div>
+          <button class="btn" id="submitFeedbackBtn" onclick="submitFeedback()">Submit Feedback</button>
+          <div id="feedbackStatus"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+      <p>🚂 <span id="footerRailways">Indian Railways</span> - <span id="footerMinistry">Ministry of Railways</span></p>
+      <p>📞 <span id="footerHelpline">Helpline</span>: <a href="tel:139">139</a> | <span id="footerWomen">Women Safety</span>: <a href="tel:182">182</a></p>
+      <p>© 2026 <span id="footerRights">All Rights Reserved</span> | <span id="footerSafety">Your Safety is Our Priority</span></p>
+    </div>
+  </div>
+
+  <!-- SOS Button -->
+  <button class="sos-button" id="sosBtn" onclick="sendSOS()">🚨 SOS</button>
+
+  <script>
+    // ============ COMPLETE 8 LANGUAGE TRANSLATIONS ============
+    const translations = {
+      en: {
+        appTitle: "Indian Railways", appSubtitle: "Uniforce System (IRUS)",
+        navSafety: "🛡️ Safety", navAbout: "📖 About Us", navRights: "👥 Rights", 
+        navEmergency: "📞 Emergency", navHelp: "❓ Help", logout: "🚪 Logout",
+        welcomePrefix: "Welcome,",
+        safetyBanner: "🚂 Your Safety is Our Top Priority 🛡️",
+        emergencyNumbers: "Emergency: 139 | Women Safety: 182 | RPF: 1512",
+        trainTrackingTitle: "🚆 Train Tracking", womenSafetyTitle: "👩 Women Safety",
+        publicTitle: "📢 Public Complaint", serviceTitle: "🍽️ Service Issues",
+        locationTitle: "📍 Live Location", luggageTitle: "🧳 Luggage Assistant",
+        healthTitle: "🏥 Health Support", feedbackTitle: "💬 Feedback",
+        pnrLabel: "PNR Number", trainNoLabel: "Train Number", fromLabel: "From Station", toLabel: "To Station",
+        trackBtn: "Track Train", alarmBtn: "⏰ Set Alarm",
+        safetyPnrLabel: "PNR", safetyTrainLabel: "Train Number", bogieLabel: "Bogie", seatLabel: "Seat",
+        complaintLabel: "Complaint", submitComplaintBtn: "📝 Submit Complaint", voiceComplaintBtn: "🎤 Start Voice Input",
+        shareLocationBtn: "📍 Share Location", categoryLabel: "Category", publicComplaintLabel: "Complaint",
+        submitPublicBtn: "Submit", serviceTypeLabel: "Service Type", serviceDescLabel: "Description",
+        reportIssueBtn: "Report Issue", detectLocationBtn: "📍 Detect Location", shareLocationBtn2: "📤 Share Location",
+        showPortersBtn: "Show Porters (12 Available)", filterPortersBtn: "⭐ High Rated (4.7+)",
+        callAmbulanceBtn: "📞 Call Ambulance (108)", requestAmbulanceBtn: "🚑 Request Ambulance",
+        ratingLabel: "Rating", feedbackCommentLabel: "Comment", submitFeedbackBtn: "Submit Feedback",
+        sosBtn: "🚨 SOS",
+        safetyMsg: "🛡️ SAFETY: Keep belongings secure, use emergency chain only when needed, call 139 for help",
+        aboutMsg: "📖 IRUS v2.0: Passenger Safety & Assistance Platform | Ministry of Railways",
+        rightsMsg: "👥 Your Rights: Safety, Clean Environment, Timely Info, Complaint Filing, Medical Aid",
+        emergencyMsg: "📞 Emergency: 139-Railway, 182-Women, 1512-RPF, 108-Ambulance",
+        helpMsg: "❓ Help: Click sections to expand, use voice input, SOS for emergencies"
+      },
+      hi: {
+        appTitle: "भारतीय रेलवे", appSubtitle: "यूनिफोर्स सिस्टम (IRUS)",
+        navSafety: "🛡️ सुरक्षा", navAbout: "📖 हमारे बारे में", navRights: "👥 अधिकार",
+        navEmergency: "📞 आपातकाल", navHelp: "❓ सहायता", logout: "🚪 लॉगआउट",
+        welcomePrefix: "स्वागत है,",
+        safetyBanner: "🚂 आपकी सुरक्षा हमारी सर्वोच्च प्राथमिकता है 🛡️",
+        emergencyNumbers: "आपातकाल: 139 | महिला सुरक्षा: 182 | आरपीएफ: 1512",
+        trainTrackingTitle: "🚆 ट्रेन ट्रैकिंग", womenSafetyTitle: "👩 महिला सुरक्षा",
+        publicTitle: "📢 सार्वजनिक शिकायत", serviceTitle: "🍽️ सेवा संबंधी समस्याएं",
+        locationTitle: "📍 लाइव लोकेशन", luggageTitle: "🧳 सामान सहायक",
+        healthTitle: "🏥 स्वास्थ्य सहायता", feedbackTitle: "💬 प्रतिक्रिया",
+        pnrLabel: "पीएनआर नंबर", trainNoLabel: "ट्रेन नंबर", fromLabel: "प्रस्थान स्टेशन", toLabel: "गंतव्य स्टेशन",
+        trackBtn: "ट्रेन ट्रैक करें", alarmBtn: "⏰ अलार्म सेट करें",
+        safetyPnrLabel: "पीएनआर", safetyTrainLabel: "ट्रेन नंबर", bogieLabel: "बोगी", seatLabel: "सीट",
+        complaintLabel: "शिकायत", submitComplaintBtn: "📝 शिकायत दर्ज करें", voiceComplaintBtn: "🎤 आवाज इनपुट शुरू करें",
+        shareLocationBtn: "📍 लोकेशन शेयर करें", categoryLabel: "श्रेणी", publicComplaintLabel: "शिकायत",
+        submitPublicBtn: "जमा करें", serviceTypeLabel: "सेवा प्रकार", serviceDescLabel: "विवरण",
+        reportIssueBtn: "समस्या रिपोर्ट करें", detectLocationBtn: "📍 लोकेशन पता करें", shareLocationBtn2: "📤 लोकेशन शेयर करें",
+        showPortersBtn: "पोर्टर दिखाएं (12 उपलब्ध)", filterPortersBtn: "⭐ उच्च रेटेड (4.7+)",
+        callAmbulanceBtn: "📞 एम्बुलेंस बुलाएं (108)", requestAmbulanceBtn: "🚑 एम्बुलेंस अनुरोध करें",
+        ratingLabel: "रेटिंग", feedbackCommentLabel: "टिप्पणी", submitFeedbackBtn: "प्रतिक्रिया दें",
+        sosBtn: "🚨 एसओएस",
+        safetyMsg: "🛡️ सुरक्षा: सामान सुरक्षित रखें, आपातकाल में ही चेन का उपयोग करें, मदद के लिए 139 पर कॉल करें",
+        aboutMsg: "📖 IRUS v2.0: यात्री सुरक्षा और सहायता प्लेटफॉर्म | रेल मंत्रालय",
+        rightsMsg: "👥 आपके अधिकार: सुरक्षा, स्वच्छ वातावरण, समय पर जानकारी, शिकायत दर्ज करना, चिकित्सा सहायता",
+        emergencyMsg: "📞 आपातकाल: 139-रेलवे, 182-महिला, 1512-आरपीएफ, 108-एम्बुलेंस",
+        helpMsg: "❓ सहायता: अनुभागों पर क्लिक करें, आवाज इनपुट का उपयोग करें, आपातकाल के लिए एसओएस"
+      },
+      te: {
+        appTitle: "భారతీయ రైల్వేస్", appSubtitle: "యూనిఫోర్స్ సిస్టమ్ (IRUS)",
+        navSafety: "🛡️ భద్రత", navAbout: "📖 మా గురించి", navRights: "👥 హక్కులు",
+        navEmergency: "📞 అత్యవసర", navHelp: "❓ సహాయం", logout: "🚪 లాగౌట్",
+        welcomePrefix: "స్వాగతం,",
+        safetyBanner: "🚂 మీ భద్రత మా ప్రాధమిక బాధ్యత 🛡️",
+        emergencyNumbers: "అత్యవసర: 139 | మహిళా భద్రత: 182 | RPF: 1512",
+        trainTrackingTitle: "🚆 రైలు ట్రాకింగ్", womenSafetyTitle: "👩 మహిళా భద్రత",
+        publicTitle: "📢 ప్రజా ఫిర్యాదు", serviceTitle: "🍽️ సేవా సమస్యలు",
+        locationTitle: "📍 ప్రస్తుత స్థానం", luggageTitle: "🧳 సామాను సహాయకుడు",
+        healthTitle: "🏥 ఆరోగ్య సహాయం", feedbackTitle: "💬 అభిప్రాయం",
+        pnrLabel: "PNR నంబర్", trainNoLabel: "రైలు నంబర్", fromLabel: "నుండి స్టేషన్", toLabel: "కు స్టేషన్",
+        trackBtn: "రైలును ట్రాక్ చేయండి", alarmBtn: "⏰ అలారం సెట్ చేయండి",
+        safetyPnrLabel: "PNR", safetyTrainLabel: "రైలు నంబర్", bogieLabel: "బోగీ", seatLabel: "సీటు",
+        complaintLabel: "ఫిర్యాదు", submitComplaintBtn: "📝 ఫిర్యాదు చేయండి", voiceComplaintBtn: "🎤 వాయిస్ ఇన్పుట్ ప్రారంభించండి",
+        shareLocationBtn: "📍 స్థానం షేర్ చేయండి", categoryLabel: "వర్గం", publicComplaintLabel: "ఫిర్యాదు",
+        submitPublicBtn: "సమర్పించండి", serviceTypeLabel: "సేవా రకం", serviceDescLabel: "వివరణ",
+        reportIssueBtn: "సమస్య నివేదించండి", detectLocationBtn: "📍 స్థానం గుర్తించండి", shareLocationBtn2: "📤 స్థానం షేర్ చేయండి",
+        showPortersBtn: "పోర్టర్లను చూపించు (12 అందుబాటులో)", filterPortersBtn: "⭐ ఉన్నత రేటింగ్ (4.7+)",
+        callAmbulanceBtn: "📞 అంబులెన్స్ కాల్ చేయండి (108)", requestAmbulanceBtn: "🚑 అంబులెన్స్ అభ్యర్థించండి",
+        ratingLabel: "రేటింగ్", feedbackCommentLabel: "వ్యాఖ్య", submitFeedbackBtn: "అభిప్రాయం ఇవ్వండి",
+        sosBtn: "🚨 SOS"
+      },
+      ta: {
+        appTitle: "இந்தியன் ரயில்வேஸ்", appSubtitle: "யூனிஃபோர்ஸ் சிஸ்டம் (IRUS)",
+        navSafety: "🛡️ பாதுகாப்பு", navAbout: "📖 எங்களை பற்றி", navRights: "👥 உரிமைகள்",
+        navEmergency: "📞 அவசர", navHelp: "❓ உதவி", logout: "🚪 வெளியேறு",
+        welcomePrefix: "வரவேற்கிறோம்,",
+        safetyBanner: "🚂 உங்கள் பாதுகாப்பே எங்கள் முதல் முன்னுரிமை 🛡️",
+        emergencyNumbers: "அவசர: 139 | மகளிர் பாதுகாப்பு: 182 | RPF: 1512",
+        trainTrackingTitle: "🚆 ரயில் டிராக்கிங்", womenSafetyTitle: "👩 மகளிர் பாதுகாப்பு",
+        publicTitle: "📢 பொது புகார்", serviceTitle: "🍽️ சேவை சிக்கல்கள்",
+        locationTitle: "📍 நடப்பு இடம்", luggageTitle: "🧳 சாமான்கள் உதவியாளர்",
+        healthTitle: "🏥 உடல்நல உதவி", feedbackTitle: "💬 கருத்து",
+        pnrLabel: "PNR எண்", trainNoLabel: "ரயில் எண்", fromLabel: "புறப்படும் நிலையம்", toLabel: "சேருமிட நிலையம்",
+        trackBtn: "ரயிலை டிராக் செய்", alarmBtn: "⏰ அலாரம் அமை",
+        safetyPnrLabel: "PNR", safetyTrainLabel: "ரயில் எண்", bogieLabel: "போகி", seatLabel: "இருக்கை",
+        complaintLabel: "புகார்", submitComplaintBtn: "📝 புகார் அளிக்க", voiceComplaintBtn: "🎤 குரல் உள்ளீடு தொடங்கு",
+        shareLocationBtn: "📍 இருப்பிடத்தை பகிர்", categoryLabel: "வகை", publicComplaintLabel: "புகார்",
+        submitPublicBtn: "சமர்ப்பி", serviceTypeLabel: "சேவை வகை", serviceDescLabel: "விளக்கம்",
+        reportIssueBtn: "சிக்கலை புகாரளி", detectLocationBtn: "📍 இருப்பிடத்தை கண்டறி", shareLocationBtn2: "📤 இருப்பிடத்தை பகிர்",
+        showPortersBtn: "போர்ட்டர்களை காட்டு (12 உள்ளன)", filterPortersBtn: "⭐ உயர் மதிப்பீடு (4.7+)",
+        callAmbulanceBtn: "📞 ஆம்புலன்ஸ் அழை (108)", requestAmbulanceBtn: "🚑 ஆம்புலன்ஸ் கோரு",
+        ratingLabel: "மதிப்பீடு", feedbackCommentLabel: "கருத்து", submitFeedbackBtn: "கருத்து அளி",
+        sosBtn: "🚨 SOS"
+      },
+      kn: {
+        appTitle: "ಭಾರತೀಯ ರೈಲ್ವೇಸ್", appSubtitle: "ಯೂನಿಫೋರ್ಸ್ ಸಿಸ್ಟಮ್ (IRUS)",
+        navSafety: "🛡️ ಸುರಕ್ಷತೆ", navAbout: "📖 ನಮ್ಮ ಬಗ್ಗೆ", navRights: "👥 ಹಕ್ಕುಗಳು",
+        navEmergency: "📞 ತುರ್ತು", navHelp: "❓ ಸಹಾಯ", logout: "🚪 ಲಾಗೌಟ್",
+        welcomePrefix: "ಸ್ವಾಗತ,",
+        safetyBanner: "🚂 ನಿಮ್ಮ ಸುರಕ್ಷತೆ ನಮ್ಮ ಪ್ರಮುಖ ಆದ್ಯತೆ 🛡️",
+        emergencyNumbers: "ತುರ್ತು: 139 | ಮಹಿಳಾ ಸುರಕ್ಷತೆ: 182 | RPF: 1512",
+        trainTrackingTitle: "🚆 ರೈಲು ಟ್ರ್ಯಾಕಿಂಗ್", womenSafetyTitle: "👩 ಮಹಿಳಾ ಸುರಕ್ಷತೆ",
+        publicTitle: "📢 ಸಾರ್ವಜನಿಕ ದೂರು", serviceTitle: "🍽️ ಸೇವಾ ಸಮಸ್ಯೆಗಳು",
+        locationTitle: "📍 ಪ್ರಸ್ತುತ ಸ್ಥಳ", luggageTitle: "🧳 ಸಾಮಾನು ಸಹಾಯಕ",
+        healthTitle: "🏥 ಆರೋಗ್ಯ ಸಹಾಯ", feedbackTitle: "💬 ಪ್ರತಿಕ್ರಿಯೆ",
+        pnrLabel: "PNR ಸಂಖ್ಯೆ", trainNoLabel: "ರೈಲು ಸಂಖ್ಯೆ", fromLabel: "ನಿಂದ ನಿಲ್ದಾಣ", toLabel: "ಗೆ ನಿಲ್ದಾಣ",
+        trackBtn: "ರೈಲು ಟ್ರ್ಯಾಕ್ ಮಾಡಿ", alarmBtn: "⏰ ಅಲಾರಂ ಸೆಟ್ ಮಾಡಿ",
+        safetyPnrLabel: "PNR", safetyTrainLabel: "ರೈಲು ಸಂಖ್ಯೆ", bogieLabel: "ಬೋಗಿ", seatLabel: "ಸೀಟು",
+        complaintLabel: "ದೂರು", submitComplaintBtn: "📝 ದೂರು ಸಲ್ಲಿಸಿ", voiceComplaintBtn: "🎤 ಧ್ವನಿ ಇನ್ಪುಟ್ ಪ್ರಾರಂಭಿಸಿ",
+        shareLocationBtn: "📍 ಸ್ಥಳ ಹಂಚಿಕೊಳ್ಳಿ", categoryLabel: "ವರ್ಗ", publicComplaintLabel: "ದೂರು",
+        submitPublicBtn: "ಸಲ್ಲಿಸಿ", serviceTypeLabel: "ಸೇವಾ ಪ್ರಕಾರ", serviceDescLabel: "ವಿವರಣೆ",
+        reportIssueBtn: "ಸಮಸ್ಯೆ ವರದಿ ಮಾಡಿ", detectLocationBtn: "📍 ಸ್ಥಳ ಪತ್ತೆ ಮಾಡಿ", shareLocationBtn2: "📤 ಸ್ಥಳ ಹಂಚಿಕೊಳ್ಳಿ",
+        showPortersBtn: "ಪೋರ್ಟರ್ಗಳನ್ನು ತೋರಿಸು (12 ಲಭ್ಯವಿದೆ)", filterPortersBtn: "⭐ ಉನ್ನತ ರೇಟಿಂಗ್ (4.7+)",
+        callAmbulanceBtn: "📞 ಆಂಬುಲೆನ್ಸ್ ಕರೆ (108)", requestAmbulanceBtn: "🚑 ಆಂಬುಲೆನ್ಸ್ ವಿನಂತಿಸಿ",
+        ratingLabel: "ರೇಟಿಂಗ್", feedbackCommentLabel: "ಟಿಪ್ಪಣಿ", submitFeedbackBtn: "ಪ್ರತಿಕ್ರಿಯೆ ನೀಡಿ",
+        sosBtn: "🚨 SOS"
+      },
+      bn: {
+        appTitle: "ভারতীয় রেলওয়ে", appSubtitle: "ইউনিফোর্স সিস্টেম (IRUS)",
+        navSafety: "🛡️ নিরাপত্তা", navAbout: "📖 আমাদের সম্পর্কে", navRights: "👥 অধিকার",
+        navEmergency: "📞 জরুরি", navHelp: "❓ সাহায্য", logout: "🚪 লগআউট",
+        welcomePrefix: "স্বাগতম,",
+        safetyBanner: "🚂 আপনার নিরাপত্তা আমাদের শীর্ষ অগ্রাধিকার 🛡️",
+        emergencyNumbers: "জরুরি: 139 | মহিলা নিরাপত্তা: 182 | আরপিএফ: 1512",
+        trainTrackingTitle: "🚆 ট্রেন ট্র্যাকিং", womenSafetyTitle: "👩 মহিলা নিরাপত্তা",
+        publicTitle: "📢 গণ অভিযোগ", serviceTitle: "🍽️ সেবা সংক্রান্ত সমস্যা",
+        locationTitle: "📍 লাইভ লোকেশন", luggageTitle: "🧳 লাগেজ সহায়ক",
+        healthTitle: "🏥 স্বাস্থ্য সহায়তা", feedbackTitle: "💬 মতামত",
+        pnrLabel: "পিএনআর নম্বর", trainNoLabel: "ট্রেন নম্বর", fromLabel: "যাত্রা স্টেশন", toLabel: "গন্তব্য স্টেশন",
+        trackBtn: "ট্রেন ট্র্যাক করুন", alarmBtn: "⏰ অ্যালার্ম সেট করুন",
+        safetyPnrLabel: "পিএনআর", safetyTrainLabel: "ট্রেন নম্বর", bogieLabel: "বগি", seatLabel: "সীট",
+        complaintLabel: "অভিযোগ", submitComplaintBtn: "📝 অভিযোগ জমা দিন", voiceComplaintBtn: "🎤 ভয়েস ইনপুট শুরু করুন",
+        shareLocationBtn: "📍 লোকেশন শেয়ার করুন", categoryLabel: "বিভাগ", publicComplaintLabel: "অভিযোগ",
+        submitPublicBtn: "জমা দিন", serviceTypeLabel: "সেবার ধরন", serviceDescLabel: "বর্ণনা",
+        reportIssueBtn: "সমস্যা রিপোর্ট করুন", detectLocationBtn: "📍 অবস্থান সনাক্ত করুন", shareLocationBtn2: "📤 অবস্থান শেয়ার করুন",
+        showPortersBtn: "পোর্টার দেখান (১২ উপলব্ধ)", filterPortersBtn: "⭐ উচ্চ রেটেড (4.7+)",
+        callAmbulanceBtn: "📞 অ্যাম্বুলেন্স ডাকুন (108)", requestAmbulanceBtn: "🚑 অ্যাম্বুলেন্স অনুরোধ করুন",
+        ratingLabel: "রেটিং", feedbackCommentLabel: "মন্তব্য", submitFeedbackBtn: "মতামত জমা দিন",
+        sosBtn: "🚨 এসওএস"
+      },
+      mr: {
+        appTitle: "भारतीय रेल्वे", appSubtitle: "युनिफोर्स सिस्टम (IRUS)",
+        navSafety: "🛡️ सुरक्षा", navAbout: "📖 आमच्याबद्दल", navRights: "👥 अधिकार",
+        navEmergency: "📞 आपत्कालीन", navHelp: "❓ मदत", logout: "🚪 लॉगआउट",
+        welcomePrefix: "स्वागत आहे,",
+        safetyBanner: "🚂 आपली सुरक्षा ही आमची सर्वोच्च प्राथमिकता 🛡️",
+        emergencyNumbers: "आपत्कालीन: 139 | महिला सुरक्षा: 182 | आरपीएफ: 1512",
+        trainTrackingTitle: "🚆 ट्रेन ट्रॅकिंग", womenSafetyTitle: "👩 महिला सुरक्षा",
+        publicTitle: "📢 सार्वजनिक तक्रार", serviceTitle: "🍽️ सेवा समस्या",
+        locationTitle: "📍 लाइव्ह लोकेशन", luggageTitle: "🧳 सामान सहाय्यक",
+        healthTitle: "🏥 आरोग्य सहाय्य", feedbackTitle: "💬 अभिप्राय",
+        pnrLabel: "पीएनआर क्रमांक", trainNoLabel: "ट्रेन क्रमांक", fromLabel: "कडून स्थानक", toLabel: "कडे स्थानक",
+        trackBtn: "ट्रेन ट्रॅक करा", alarmBtn: "⏰ अलार्म सेट करा",
+        safetyPnrLabel: "पीएनआर", safetyTrainLabel: "ट्रेन क्रमांक", bogieLabel: "बोगी", seatLabel: "सीट",
+        complaintLabel: "तक्रार", submitComplaintBtn: "📝 तक्रार दाखल करा", voiceComplaintBtn: "🎤 व्हॉइस इनपुट सुरू करा",
+        shareLocationBtn: "📍 लोकेशन शेअर करा", categoryLabel: "वर्ग", publicComplaintLabel: "तक्रार",
+        submitPublicBtn: "जमा करा", serviceTypeLabel: "सेवा प्रकार", serviceDescLabel: "वर्णन",
+        reportIssueBtn: "समस्या नोंदवा", detectLocationBtn: "📍 स्थान शोधा", shareLocationBtn2: "📤 स्थान शेअर करा",
+        showPortersBtn: "पोर्टर दाखवा (12 उपलब्ध)", filterPortersBtn: "⭐ उच्च रेटेड (4.7+)",
+        callAmbulanceBtn: "📞 रुग्णवाहिका बोलवा (108)", requestAmbulanceBtn: "🚑 रुग्णवाहिका विनंती करा",
+        ratingLabel: "रेटिंग", feedbackCommentLabel: "टिप्पणी", submitFeedbackBtn: "अभिप्राय द्या",
+        sosBtn: "🚨 एसओएस"
+      },
+      ml: {
+        appTitle: "ഇന്ത്യൻ റെയിൽവേ", appSubtitle: "യൂണിഫോഴ്സ് സിസ്റ്റം (IRUS)",
+        navSafety: "🛡️ സുരക്ഷ", navAbout: "📖 ഞങ്ങളെ കുറിച്ച്", navRights: "👥 അവകാശങ്ങൾ",
+        navEmergency: "📞 അടിയന്തര", navHelp: "❓ സഹായം", logout: "🚪 ലോഗൗട്ട്",
+        welcomePrefix: "സ്വാഗതം,",
+        safetyBanner: "🚂 നിങ്ങളുടെ സുരക്ഷയാണ് ഞങ്ങളുടെ പ്രഥമ പരിഗണന 🛡️",
+        emergencyNumbers: "അടിയന്തര: 139 | വനിതാ സുരക്ഷ: 182 | ആർപിഎഫ്: 1512",
+        trainTrackingTitle: "🚆 ട്രെയിൻ ട്രാക്കിംഗ്", womenSafetyTitle: "👩 വനിതാ സുരക്ഷ",
+        publicTitle: "📢 പൊതു പരാതി", serviceTitle: "🍽️ സേവന പ്രശ്നങ്ങൾ",
+        locationTitle: "📍 തത്സമയ സ്ഥാനം", luggageTitle: "🧳 ലഗേജ് അസിസ്റ്റന്റ്",
+        healthTitle: "🏥 ആരോഗ്യ സഹായം", feedbackTitle: "💬 ഫീഡ്ബാക്ക്",
+        pnrLabel: "പിഎൻആർ നമ്പർ", trainNoLabel: "ട്രെയിൻ നമ്പർ", fromLabel: "മുതൽ സ്റ്റേഷൻ", toLabel: "വരെ സ്റ്റേഷൻ",
+        trackBtn: "ട്രെയിൻ ട്രാക്ക് ചെയ്യുക", alarmBtn: "⏰ അലാറം സജ്ജമാക്കുക",
+        safetyPnrLabel: "പിഎൻആർ", safetyTrainLabel: "ട്രെയിൻ നമ്പർ", bogieLabel: "ബോഗി", seatLabel: "സീറ്റ്",
+        complaintLabel: "പരാതി", submitComplaintBtn: "📝 പരാതി സമർപ്പിക്കുക", voiceComplaintBtn: "🎤 വോയ്സ് ഇൻപുട്ട് ആരംഭിക്കുക",
+        shareLocationBtn: "📍 സ്ഥാനം പങ്കിടുക", categoryLabel: "വിഭാഗം", publicComplaintLabel: "പരാതി",
+        submitPublicBtn: "സമർപ്പിക്കുക", serviceTypeLabel: "സേവന തരം", serviceDescLabel: "വിവരണം",
+        reportIssueBtn: "പ്രശ്നം റിപ്പോർട്ട് ചെയ്യുക", detectLocationBtn: "📍 സ്ഥാനം കണ്ടെത്തുക", shareLocationBtn2: "📤 സ്ഥാനം പങ്കിടുക",
+        showPortersBtn: "പോർട്ടർമാരെ കാണിക്കുക (12 ലഭ്യമാണ്)", filterPortersBtn: "⭐ ഉയർന്ന റേറ്റിംഗ് (4.7+)",
+        callAmbulanceBtn: "📞 ആംബുലൻസ് വിളിക്കുക (108)", requestAmbulanceBtn: "🚑 ആംബുലൻസ് അഭ്യർത്ഥിക്കുക",
+        ratingLabel: "റേറ്റിംഗ്", feedbackCommentLabel: "അഭിപ്രായം", submitFeedbackBtn: "ഫീഡ്ബാക്ക് സമർപ്പിക്കുക",
+        sosBtn: "🚨 എസ്ഒഎസ്"
+      }
+    };
+
+    // Get current language from localStorage
+    let currentLang = localStorage.getItem('selectedLanguage') || 'en';
+    
+    function getTranslation(key) {
+      return translations[currentLang]?.[key] || translations.en[key] || key;
+    }
+    
+    function updatePageLanguage() {
+      const elements = ['appTitle', 'appSubtitle', 'trainTrackingTitle', 'womenSafetyTitle', 'publicTitle', 'serviceTitle', 
+        'locationTitle', 'luggageTitle', 'healthTitle', 'feedbackTitle', 'pnrLabel', 'trainNoLabel', 'fromLabel', 'toLabel',
+        'trackBtn', 'alarmBtn', 'safetyPnrLabel', 'safetyTrainLabel', 'bogieLabel', 'seatLabel', 'complaintLabel', 
+        'submitComplaintBtn', 'shareLocationBtn', 'categoryLabel', 'publicComplaintLabel', 'submitPublicBtn', 
+        'serviceTypeLabel', 'serviceDescLabel', 'reportIssueBtn', 'detectLocationBtn', 'shareLocationBtn2', 
+        'showPortersBtn', 'filterPortersBtn', 'callAmbulanceBtn', 'requestAmbulanceBtn', 'ratingLabel', 
+        'feedbackCommentLabel', 'submitFeedbackBtn', 'sosBtn'];
+      
+      elements.forEach(id => {
+        const el = document.getElementById(id);
+        if (el && getTranslation(id)) {
+          el.innerText = getTranslation(id);
+        }
+      });
+      
+      document.getElementById('navSafety').innerHTML = getTranslation('navSafety');
+      document.getElementById('navAbout').innerHTML = getTranslation('navAbout');
+      document.getElementById('navRights').innerHTML = getTranslation('navRights');
+      document.getElementById('navEmergency').innerHTML = getTranslation('navEmergency');
+      document.getElementById('navHelp').innerHTML = getTranslation('navHelp');
+      document.getElementById('logoutBtn').innerHTML = getTranslation('logout');
+      document.getElementById('welcomeMsg').innerText = getTranslation('welcomePrefix');
+      document.getElementById('safetyBanner').innerHTML = getTranslation('safetyBanner') + '<p style="margin-top:10px; font-size:0.9rem;">' + getTranslation('emergencyNumbers') + '</p>';
+      
+      const voiceBtn = document.getElementById('voiceBtn');
+      if (voiceBtn) voiceBtn.innerHTML = getTranslation('voiceComplaintBtn');
+    }
+    
+    function showAlert(message) { alert(message); }
+    function toggleSection(sectionId) { document.getElementById(sectionId).classList.toggle('expanded'); }
+    
+    function showToast(message, isError = false) {
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.style.background = isError ? '#dc3545' : '#28a745';
+      toast.textContent = message;
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 3000);
+    }
+    
+    function updateDateTime() {
+      const now = new Date();
+      document.getElementById('liveDate').innerHTML = now.toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+      document.getElementById('liveTime').innerHTML = now.toLocaleTimeString('en-IN');
+    }
+    updateDateTime();
+    setInterval(updateDateTime, 1000);
+    
+    function loadUserName() {
+      const user = JSON.parse(localStorage.getItem('user') || '{}');
+      document.getElementById('userName').innerHTML = user.name || user.email?.split('@')[0] || 'Guest';
+    }
+    loadUserName();
+    
+    function logout() {
+      if (confirm('Are you sure you want to logout?')) {
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        window.location.href = 'index.html';
+      }
+    }
+    
+    // ============ ALARM SYSTEM ==========
+    let alarmTimeout = null;
+    function openAlarmModal() {
+      const modalHtml = `
+        <div id="alarmModal" class="modal">
+          <div class="modal-content">
+            <h3 style="color:#0B3D91; margin-bottom:20px;">⏰ Set Arrival Alarm</h3>
+            <div class="time-picker">
+              <select id="alarmHour">${Array.from({length:12}, (_,i) => `<option value="${i+1}">${i+1}</option>`).join('')}</select>
+              <select id="alarmMinute"><option value="0">00</option><option value="15">15</option><option value="30">30</option><option value="45">45</option></select>
+              <select id="alarmAmPm"><option value="AM">AM</option><option value="PM">PM</option></select>
+            </div>
+            <div class="modal-buttons">
+              <button class="btn" onclick="setAlarm()">Set Alarm</button>
+              <button class="btn btn-secondary" onclick="closeModal('alarmModal')">Cancel</button>
+            </div>
+          </div>
+        </div>`;
+      document.body.insertAdjacentHTML('beforeend', modalHtml);
+    }
+    
+    function setAlarm() {
+      const hour = parseInt(document.getElementById('alarmHour').value);
+      const minute = parseInt(document.getElementById('alarmMinute').value);
+      const ampm = document.getElementById('alarmAmPm').value;
+      let alarmHour = hour;
+      if (ampm === 'PM' && hour !== 12) alarmHour = hour + 12;
+      if (ampm === 'AM' && hour === 12) alarmHour = 0;
+      const now = new Date();
+      const alarmTime = new Date();
+      alarmTime.setHours(alarmHour, minute, 0, 0);
+      if (alarmTime <= now) alarmTime.setDate(alarmTime.getDate() + 1);
+      const timeUntilAlarm = alarmTime - now;
+      if (alarmTimeout) clearTimeout(alarmTimeout);
+      alarmTimeout = setTimeout(() => { alert("🚨 Your destination is near. Please prepare to get down."); showToast("Alarm triggered!"); }, timeUntilAlarm);
+      showToast(`✅ Alarm set for ${hour}:${minute.toString().padStart(2,'0')} ${ampm}`);
+      closeModal('alarmModal');
+    }
+    
+    function closeModal(modalId) { document.getElementById(modalId)?.remove(); }
+    
+    // Train Tracking
+    function trackTrain() {
+      const pnr = document.getElementById('pnr').value;
+      const trainNumber = document.getElementById('trainNo').value;
+      if (!pnr && !trainNumber) { showToast('Please enter PNR or Train Number', true); return; }
+      const trainData = { status: ['On Time', 'Delayed by 15 mins', 'Delayed by 30 mins'][Math.floor(Math.random() * 3)], arrivalTime: `${Math.floor(Math.random() * 12 + 6)}:${Math.floor(Math.random() * 60).toString().padStart(2, '0')}`, platform: Math.floor(Math.random() * 6) + 1 };
+      document.getElementById('trainStatus').innerHTML = `<div class="status-display"><strong>🚆 Train Status:</strong><br>📍 Status: ${trainData.status}<br>⏰ Arrival: ${trainData.arrivalTime}<br>🚉 Platform: ${trainData.platform}</div>`;
+      showToast('Train status updated');
+    }
+    
+    // Voice Recognition
+    let recognition = null;
+    function startVoiceRecognition() {
+      const voiceBtn = document.getElementById('voiceBtn');
+      const voiceStatus = document.getElementById('voiceStatus');
+      const complaintText = document.getElementById('complaintText');
+      if (!('webkitSpeechRecognition' in window)) { voiceStatus.innerHTML = '❌ Voice recognition not supported'; return; }
+      const SpeechRecognition = window.webkitSpeechRecognition;
+      if (recognition) recognition.stop();
+      recognition = new SpeechRecognition();
+      recognition.continuous = false;
+      recognition.interimResults = true;
+      recognition.lang = 'en-IN';
+      recognition.onstart = () => { voiceBtn.innerHTML = '🎤 Listening...'; voiceBtn.classList.add('voice-active'); voiceStatus.innerHTML = '🔴 Recording... Speak clearly'; };
+      recognition.onresult = (event) => {
+        let finalTranscript = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          if (event.results[i].isFinal) finalTranscript += event.results[i][0].transcript + ' ';
+        }
+        if (finalTranscript) complaintText.value = finalTranscript;
+        complaintText.scrollTop = complaintText.scrollHeight;
+      };
+      recognition.onerror = () => { voiceStatus.innerHTML = '❌ Error occurred'; stopVoiceRecording(); };
+      recognition.onend = () => { if(complaintText.value) { voiceStatus.innerHTML = '✅ Voice recorded!'; showToast('Voice recorded!'); } stopVoiceRecording(); };
+      recognition.start();
+    }
+    
+    function stopVoiceRecording() {
+      const voiceBtn = document.getElementById('voiceBtn');
+      const voiceStatus = document.getElementById('voiceStatus');
+      if (recognition) { recognition.stop(); recognition = null; }
+      voiceBtn.innerHTML = getTranslation('voiceComplaintBtn');
+      voiceBtn.classList.remove('voice-active');
+      setTimeout(() => { if(voiceStatus.innerHTML) voiceStatus.innerHTML = ''; }, 3000);
+    }
+    
+    // Complaints
+    function submitSafetyComplaint() {
+      const description = document.getElementById('complaintText').value;
+      if (!description) { showToast('Please describe your complaint', true); return; }
+      document.getElementById('complaintStatus').innerHTML = `<div class="status-display">✅ Complaint submitted! Reference: ${Math.floor(Math.random() * 1000000)}<br>🚨 Railway Police notified.</div>`;
+      showToast('Complaint submitted');
+      document.getElementById('complaintText').value = '';
+      setTimeout(() => document.getElementById('complaintStatus').innerHTML = '', 5000);
+    }
+    
+    function submitPublicComplaint() {
+      const description = document.getElementById('publicComplaint').value;
+      if (!description) { showToast('Please enter complaint', true); return; }
+      document.getElementById('publicComplaintStatus').innerHTML = `<div class="status-display">✅ Complaint registered. ID: ${Math.floor(Math.random() * 10000)}</div>`;
+      showToast('Public complaint submitted');
+      document.getElementById('publicComplaint').value = '';
+      setTimeout(() => document.getElementById('publicComplaintStatus').innerHTML = '', 5000);
+    }
+    
+    function submitServiceComplaint() {
+      const description = document.getElementById('serviceComplaint').value;
+      if (!description) { showToast('Please describe issue', true); return; }
+      document.getElementById('serviceStatus').innerHTML = `<div class="status-display">✅ Service complaint reported. Team notified.</div>`;
+      showToast('Service issue reported');
+      document.getElementById('serviceComplaint').value = '';
+      setTimeout(() => document.getElementById('serviceStatus').innerHTML = '', 5000);
+    }
+    
+    // Location
+    function getCurrentLocation() {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition((position) => {
+          document.getElementById('locationDisplay').innerHTML = `<div class="status-display">📍 Location: ${position.coords.latitude}, ${position.coords.longitude}<br><a href="https://maps.google.com/?q=${position.coords.latitude},${position.coords.longitude}" target="_blank">Open in Maps</a></div>`;
+          showToast('Location detected');
+        }, () => showToast('Unable to get location', true));
+      }
+    }
+    
+    function shareLocation() {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition((position) => {
+          const url = `https://maps.google.com/?q=${position.coords.latitude},${position.coords.longitude}`;
+          if (navigator.share) navigator.share({ title: 'My Location - IRUS', url: url }).then(() => showToast('Location shared'));
+          else { navigator.clipboard.writeText(url); showToast('Location link copied!'); }
+        });
+      }
+    }
+    
+    // 12 Porters
+    const portersList = [
+      { id: 1, name: 'Rajesh Kumar', rating: 4.8, phone: '+91-9876543210', charges: '₹100-200', experience: '12 years' },
+      { id: 2, name: 'Amit Singh', rating: 4.9, phone: '+91-9876543211', charges: '₹150-250', experience: '15 years' },
+      { id: 3, name: 'Suresh Yadav', rating: 4.7, phone: '+91-9876543212', charges: '₹80-150', experience: '8 years' },
+      { id: 4, name: 'Ramesh Gupta', rating: 4.6, phone: '+91-9876543213', charges: '₹100-180', experience: '10 years' },
+      { id: 5, name: 'Pawan Sharma', rating: 4.9, phone: '+91-9876543214', charges: '₹150-300', experience: '14 years' },
+      { id: 6, name: 'Vijay Verma', rating: 4.5, phone: '+91-9876543215', charges: '₹70-120', experience: '6 years' },
+      { id: 7, name: 'Sanjay Mishra', rating: 4.8, phone: '+91-9876543216', charges: '₹120-200', experience: '11 years' },
+      { id: 8, name: 'Manoj Tiwari', rating: 4.7, phone: '+91-9876543217', charges: '₹100-180', experience: '9 years' },
+      { id: 9, name: 'Ravi Shankar', rating: 4.9, phone: '+91-9876543218', charges: '₹150-250', experience: '13 years' },
+      { id: 10, name: 'Deepak Patel', rating: 4.6, phone: '+91-9876543219', charges: '₹80-150', experience: '7 years' },
+      { id: 11, name: 'Ankur Singh', rating: 4.8, phone: '+91-9876543220', charges: '₹120-200', experience: '10 years' },
+      { id: 12, name: 'Sunil Kumar', rating: 4.7, phone: '+91-9876543221', charges: '₹100-180', experience: '8 years' }
+    ];
+    
+    let selectedPorterName = '';
+    function loadPorters() { displayPorters(portersList); showToast('Loading 12 porters...'); }
+    function loadHighRatedPorters() { displayPorters(portersList.filter(p => p.rating >= 4.7)); showToast(`Showing ${portersList.filter(p => p.rating >= 4.7).length} high-rated porters`); }
+    
+    function displayPorters(porters) {
+      document.getElementById('porterList').innerHTML = porters.map(p => `
+        <div class="porter-card">
+          <div class="porter-name">${p.name}</div>
+          <div class="porter-rating">⭐ ${p.rating}/5 (${p.experience})</div>
+          <div>💰 ${p.charges}</div>
+          <div>📞 ${p.phone}</div>
+          <div class="porter-actions">
+            <button class="btn-secondary" onclick="window.location.href='tel:${p.phone}'">📞 Call</button>
+            <button class="btn" onclick="showPayment('${p.name}')">📦 Book Porter</button>
+          </div>
+        </div>
+      `).join('');
+    }
+    
+    function showPayment(porterName) {
+      selectedPorterName = porterName;
+      document.getElementById('paymentSection').style.display = 'block';
+      document.getElementById('paymentSection').scrollIntoView({ behavior: 'smooth' });
+    }
+    
+    function processPayment(method) {
+      document.getElementById('paymentSection').style.display = 'none';
+      alert(`🔄 Redirecting to ${method}...\n\nPayment of ₹150 successful!`);
+      document.getElementById('porterBookingStatus').innerHTML = `<div class="status-display">✅ Payment Successful via ${method}!<br>Porter ${selectedPorterName} assigned and will arrive in 5 minutes.</div>`;
+      showToast(`Porter ${selectedPorterName} assigned!`);
+      setTimeout(() => document.getElementById('porterBookingStatus').innerHTML = '', 8000);
+    }
+    
+    // AI Chatbot
+    let chatWindow = null;
+    const aiResponses = {
+      greeting: ["Hello! I'm your Medical AI Assistant. How are you feeling?", "Welcome! Please describe your symptoms.", "Hi! How can I help you today?"],
+      pain: ["I understand you're in pain. Medical assistance is being notified.", "Please rest. Help is on the way.", "Noted. Alerting the medical team."],
+      emergency: ["🚨 EMERGENCY DETECTED! Medical team dispatched!", "URGENT! Help is coming!", "Emergency protocol activated!"],
+      fever: ["You have a fever? Please rest. Medical help is coming.", "Fever detected. Stay hydrated.", "Medical team notified about your fever."],
+      general: ["Medical support team has received your request. Please stay calm.", "Help is being arranged. A doctor will contact you shortly.", "Your request has been logged."]
+    };
+    
+    function getAIResponse(message) {
+      const msg = message.toLowerCase();
+      if (msg.includes('hello') || msg.includes('hi')) return aiResponses.greeting[Math.floor(Math.random() * aiResponses.greeting.length)];
+      if (msg.includes('pain') || msg.includes('hurt')) return aiResponses.pain[Math.floor(Math.random() * aiResponses.pain.length)];
+      if (msg.includes('emergency') || msg.includes('urgent')) return aiResponses.emergency[Math.floor(Math.random() * aiResponses.emergency.length)];
+      if (msg.includes('fever') || msg.includes('temperature')) return aiResponses.fever[Math.floor(Math.random() * aiResponses.fever.length)];
+      return aiResponses.general[Math.floor(Math.random() * aiResponses.general.length)];
+    }
+    
+    function openChatWindow() {
+      if (chatWindow) { chatWindow.style.display = 'flex'; return; }
+      const chatHtml = `
+        <div id="medicalChat" class="chat-window">
+          <div class="chat-header"><span>🏥 Medical AI Assistant</span><button class="chat-close" onclick="closeChatWindow()">✕</button></div>
+          <div class="chat-messages" id="chatMessages"><div class="chat-message bot-message">🤖 Hi! I'm your Medical AI Assistant. How can I help you?</div></div>
+          <div class="typing-indicator" id="typingIndicator" style="display:none;">🤖 AI is typing...</div>
+          <div class="chat-input-area"><input type="text" id="chatInput" placeholder="Type your health concern..." onkeypress="if(event.key==='Enter') sendChatMessage()"><button class="btn" onclick="sendChatMessage()">Send</button></div>
+        </div>`;
+      document.body.insertAdjacentHTML('beforeend', chatHtml);
+      chatWindow = document.getElementById('medicalChat');
+    }
+    
+    function closeChatWindow() { if (chatWindow) { chatWindow.remove(); chatWindow = null; } }
+    
+    function sendChatMessage() {
+      const input = document.getElementById('chatInput');
+      const message = input.value.trim();
+      if (!message) return;
+      const messagesContainer = document.getElementById('chatMessages');
+      const userMsgDiv = document.createElement('div');
+      userMsgDiv.className = 'chat-message user-message';
+      userMsgDiv.textContent = message;
+      messagesContainer.appendChild(userMsgDiv);
+      input.value = '';
+      messagesContainer.scrollTop = messagesContainer.scrollHeight;
+      document.getElementById('typingIndicator').style.display = 'block';
+      setTimeout(() => {
+        document.getElementById('typingIndicator').style.display = 'none';
+        const botMsgDiv = document.createElement('div');
+        botMsgDiv.className = 'chat-message bot-message';
+        botMsgDiv.textContent = getAIResponse(message);
+        messagesContainer.appendChild(botMsgDiv);
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        showToast('Medical team notified');
+      }, 1000);
+    }
+    
+    // Ambulance
+    function callAmbulance() { window.location.href = 'tel:108'; showToast('Connecting to Ambulance...'); }
+    function requestAmbulance() { showToast('🚑 Ambulance request sent!'); alert('✅ Ambulance request sent successfully!\n\nMedical team dispatched!'); }
+    
+    // Feedback & SOS
+    function submitFeedback() {
+      const rating = document.getElementById('rating').value;
+      const ratings = {5:'Excellent',4:'Good',3:'Average'};
+      document.getElementById('feedbackStatus').innerHTML = `<div class="status-display">🙏 Thank you for your ${ratings[rating]} feedback!</div>`;
+      showToast('Thank you for your feedback!');
+      document.getElementById('feedbackComment').value = '';
+      setTimeout(() => document.getElementById('feedbackStatus').innerHTML = '', 5000);
+    }
+    
+    function sendSOS() {
+      showToast('🚨 SOS ALERT SENT! Railway Police notified!');
+      alert('🚨 SOS ALERT SENT!\n\nRailway Police and RPF have been notified. Help is on the way!');
+    }
+    
+    // Initialize
+    updatePageLanguage();
+    setTimeout(() => toggleSection('section1'), 500);
+  </script>
+</body>
+</html>
